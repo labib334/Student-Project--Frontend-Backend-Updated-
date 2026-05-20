@@ -1,166 +1,381 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Student Course System</title>
+  <title>Student Registration - Student Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-blue { background: #667eea; color: white; }
+    .btn-blue:hover { background: #5568d3; }
+    .btn-green { background: #48bb78; color: white; }
+    .btn-green:hover { background: #38a169; }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #e0e0e0;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .tab-btn.active {
+      background: #667eea;
+      color: white;
+    }
+    .form-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .form-group.full {
+      grid-template-columns: 1fr;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    th {
+      background: #f5f5f5;
+      font-weight: bold;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .badge-active { background: #c6f6d5; color: #22543d; }
+    .badge-pending { background: #feebc8; color: #7c2d12; }
+    .success { color: #48bb78; margin-top: 10px; }
+    .error { color: #f56565; margin-top: 10px; }
+  </style>
 </head>
+<body>
 
-<body class="bg-gray-100 p-10">
+<div class="container">
+  <div class="card">
+    <h1 class="text-4xl font-bold mb-2 text-center">
+      <i class="fas fa-graduation-cap"></i> Student Management System
+    </h1>
+    <p class="text-center text-gray-600 mb-10">
+      Register as a student or login to manage your courses
+    </p>
 
-<h1 class="text-3xl font-bold mb-6 text-center">
-  Student Course Management 🎓
-</h1>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('register')">Student Registration</button>
+      <button class="tab-btn" onclick="switchTab('login')">Student Login</button>
+      <button class="tab-btn" onclick="switchTab('admin-login')">Admin Login</button>
+    </div>
 
-<!-- ADD STUDENT -->
-<div class="bg-white p-4 rounded shadow mb-6">
-  <h2 class="text-xl font-semibold mb-2">Add Student</h2>
+    <!-- STUDENT REGISTRATION -->
+    <div id="register" class="section active">
+      <h2 class="text-2xl font-bold mb-6">Create Student Account</h2>
 
-  <input id="name" placeholder="Name" class="border p-2 mr-2">
-  <input id="email" placeholder="Email" class="border p-2 mr-2">
-  <input id="age" placeholder="Age" type="number" class="border p-2 mr-2">
+      <div class="form-group">
+        <div class="form-group full">
+          <label class="block font-semibold mb-2">Full Name</label>
+          <input id="regName" class="input" placeholder="Enter your full name" type="text">
+        </div>
+        <div>
+          <label class="block font-semibold mb-2">Email Address</label>
+          <input id="regEmail" class="input" placeholder="Enter email" type="email">
+        </div>
+        <div>
+          <label class="block font-semibold mb-2">Age</label>
+          <input id="regAge" class="input" placeholder="Enter age" type="number">
+        </div>
+      </div>
 
-  <button onclick="addStudent()" class="bg-blue-500 text-white px-4 py-2">
-    Add
-  </button>
-</div>
+      <div class="form-group">
+        <div>
+          <label class="block font-semibold mb-2">Gender</label>
+          <select id="regGender" class="select">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-2">Department</label>
+          <select id="regDept" class="select">
+            <option value="">Select Department</option>
+            <option value="CSE">Computer Science & Engineering (CSE)</option>
+            <option value="EEE">Electrical Engineering (EEE)</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+          </select>
+        </div>
+      </div>
 
-<!-- ADD COURSE -->
-<div class="bg-white p-4 rounded shadow mb-6">
-  <h2 class="text-xl font-semibold mb-2">Add Course</h2>
+      <div class="form-group">
+        <div>
+          <label class="block font-semibold mb-2">Semester</label>
+          <input id="regSemester" class="input" placeholder="e.g., 1st, 2nd, 3rd" type="text">
+        </div>
+        <div>
+          <label class="block font-semibold mb-2">CGPA</label>
+          <input id="regCgpa" class="input" placeholder="Enter CGPA" type="number" step="0.01" min="0" max="4">
+        </div>
+      </div>
 
-  <input id="title" placeholder="Title" class="border p-2 mr-2">
-  <input id="desc" placeholder="Description" class="border p-2 mr-2">
+      <button onclick="registerStudent()" class="btn btn-blue w-full mt-6">
+        <i class="fas fa-user-plus"></i> Register
+      </button>
 
-  <button onclick="addCourse()" class="bg-green-500 text-white px-4 py-2">
-    Add
-  </button>
-</div>
+      <div id="regMessage"></div>
 
-<!-- ASSIGN COURSE -->
-<div class="bg-white p-4 rounded shadow mb-6">
-  <h2 class="text-xl font-semibold mb-2">Assign Course</h2>
+      <h3 class="text-xl font-bold mt-10 mb-5">Registered Students (Pending Approval)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Gender</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="pendingStudents"></tbody>
+      </table>
+    </div>
 
-  <input id="studentId" placeholder="Student ID" class="border p-2 mr-2">
-  <input id="courseId" placeholder="Course ID" class="border p-2 mr-2">
+    <!-- STUDENT LOGIN -->
+    <div id="login" class="section">
+      <h2 class="text-2xl font-bold mb-6">Student Login</h2>
 
-  <button onclick="assignCourse()" class="bg-purple-500 text-white px-4 py-2">
-    Assign
-  </button>
-</div>
+      <div class="form-group full">
+        <label class="block font-semibold mb-2">Email Address</label>
+        <input id="loginEmail" class="input" placeholder="Enter your email" type="email">
+      </div>
 
-<!-- STUDENT LIST -->
-<div class="bg-white p-4 rounded shadow mb-6">
-  <h2 class="text-xl font-semibold mb-2">Students</h2>
+      <button onclick="studentLogin()" class="btn btn-blue w-full">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
 
-  <button onclick="loadStudents()" class="bg-gray-800 text-white px-4 py-2 mb-3">
-    Load Students
-  </button>
+      <div id="loginMessage"></div>
+    </div>
 
-  <ul id="studentList"></ul>
-</div>
+    <!-- ADMIN LOGIN -->
+    <div id="admin-login" class="section">
+      <h2 class="text-2xl font-bold mb-6">Admin Login</h2>
 
-<!-- COURSE LIST (NEW ADDED) -->
-<div class="bg-white p-4 rounded shadow">
-  <h2 class="text-xl font-semibold mb-2">Courses</h2>
+      <div class="form-group full">
+        <label class="block font-semibold mb-2">Admin Email</label>
+        <input id="adminEmail" class="input" placeholder="admin@example.com" type="email" value="admin@admin.com">
+      </div>
 
-  <button onclick="loadCourses()" class="bg-gray-800 text-white px-4 py-2 mb-3">
-    Load Courses
-  </button>
+      <div class="form-group full">
+        <label class="block font-semibold mb-2">Password</label>
+        <input id="adminPassword" class="input" placeholder="Password" type="password" value="admin">
+      </div>
 
-  <ul id="courseList"></ul>
+      <button onclick="adminLogin()" class="btn btn-blue w-full">
+        <i class="fas fa-sign-in-alt"></i> Admin Login
+      </button>
+
+      <div id="adminMessage"></div>
+    </div>
+  </div>
 </div>
 
 <script>
-const BASE_URL = "http://localhost:8080"; // ✅ FIXED
+const BASE_URL = "http://localhost:8080";
 
-// ADD STUDENT
-async function addStudent() {
-  const student = {
-    name: document.getElementById("name").value,
-    email: document.getElementById("email").value,
-    age: document.getElementById("age").value
-  };
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  
+  document.getElementById(tab).classList.add('active');
+  event.target.classList.add('active');
 
-  await fetch(`${BASE_URL}/students`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(student)
-  });
-
-  alert("Student added!");
+  if (tab === 'register') {
+    loadPendingStudents();
+  }
 }
 
-// ADD COURSE
-async function addCourse() {
-  const course = {
-    title: document.getElementById("title").value,
-    description: document.getElementById("desc").value
-  };
+async function registerStudent() {
+  try {
+    const name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const age = document.getElementById('regAge').value;
+    const gender = document.getElementById('regGender').value;
+    const department = document.getElementById('regDept').value;
+    const semester = document.getElementById('regSemester').value;
+    const cgpa = parseFloat(document.getElementById('regCgpa').value) || 0;
 
-  await fetch(`${BASE_URL}/courses`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(course)
-  });
-
-  alert("Course added!");
-}
-
-// ASSIGN COURSE
-async function assignCourse() {
-  const studentId = document.getElementById("studentId").value;
-  const courseId = document.getElementById("courseId").value;
-
-  await fetch(`${BASE_URL}/students/${studentId}/courses/${courseId}`, {
-    method: "POST"
-  });
-
-  alert("Course assigned!");
-}
-
-// LOAD STUDENTS
-async function loadStudents() {
-  const res = await fetch(`${BASE_URL}/students`);
-  const data = await res.json();
-
-  const list = document.getElementById("studentList");
-  list.innerHTML = "";
-
-  data.forEach(s => {
-    const li = document.createElement("li");
-
-    let courses = "No courses";
-
-    if (s.courses && s.courses.length > 0) {
-      courses = s.courses.map(c => c.title).join(", ");
+    if (!name || !email || !age || !gender || !department || !semester) {
+      showMessage('regMessage', 'Please fill all fields', 'error');
+      return;
     }
 
-    li.textContent = `${s.name} (${s.email}) → Courses: ${courses}`;
-    list.appendChild(li);
-  });
+    const student = {
+      name,
+      email,
+      age: parseInt(age),
+      gender,
+      department,
+      semester,
+      cgpa,
+      status: 'PENDING'
+    };
+
+    const response = await fetch(`${BASE_URL}/students`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(student)
+    });
+
+    if (response.ok) {
+      showMessage('regMessage', '✓ Registration successful! Please wait for admin approval.', 'success');
+      document.getElementById('regName').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regAge').value = '';
+      document.getElementById('regGender').value = '';
+      document.getElementById('regDept').value = '';
+      document.getElementById('regSemester').value = '';
+      document.getElementById('regCgpa').value = '';
+      
+      setTimeout(() => {
+        loadPendingStudents();
+      }, 1000);
+    } else {
+      showMessage('regMessage', '✗ Registration failed. Email might already exist.', 'error');
+    }
+  } catch (e) {
+    console.error('Registration error:', e);
+    showMessage('regMessage', '✗ Error during registration', 'error');
+  }
 }
 
-// LOAD COURSES (🔥 NEW)
-async function loadCourses() {
-  const res = await fetch(`${BASE_URL}/courses`);
-  const data = await res.json();
+async function loadPendingStudents() {
+  try {
+    const students = await fetch(`${BASE_URL}/students`).then(r => r.json());
+    const pending = students.filter(s => s.status === 'PENDING');
 
-  const list = document.getElementById("courseList");
-  list.innerHTML = "";
+    let html = '';
+    pending.forEach(s => {
+      html += `
+        <tr>
+          <td>${s.studentId || 'N/A'}</td>
+          <td>${s.name}</td>
+          <td>${s.email}</td>
+          <td>${s.department}</td>
+          <td>${s.gender}</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+        </tr>
+      `;
+    });
 
-  data.forEach(c => {
-    const li = document.createElement("li");
+    document.getElementById('pendingStudents').innerHTML = html || '<tr><td colspan="6" class="text-center">No pending students</td></tr>';
+  } catch (e) {
+    console.error('Load pending error:', e);
+  }
+}
 
-    let students = "No students";
-
-    if (c.students && c.students.length > 0) {
-      students = c.students.map(s => s.name).join(", ");
+async function studentLogin() {
+  try {
+    const email = document.getElementById('loginEmail').value;
+    if (!email) {
+      showMessage('loginMessage', 'Please enter email', 'error');
+      return;
     }
 
-    li.textContent = `${c.title} → Students: ${students}`;
-    list.appendChild(li);
-  });
+    const student = await fetch(`${BASE_URL}/students/email/${email}`).then(r => r.json());
+    
+    if (student && student.id) {
+      if (student.status === 'ACTIVE') {
+        localStorage.setItem('studentId', student.id);
+        localStorage.setItem('studentEmail', student.email);
+        localStorage.setItem('studentName', student.name);
+        window.location.href = 'user.html';
+      } else {
+        showMessage('loginMessage', '✗ Your account is pending admin approval', 'error');
+      }
+    } else {
+      showMessage('loginMessage', '✗ Student not found', 'error');
+    }
+  } catch (e) {
+    console.error('Login error:', e);
+    showMessage('loginMessage', '✗ Login failed', 'error');
+  }
 }
+
+function adminLogin() {
+  const email = document.getElementById('adminEmail').value;
+  const password = document.getElementById('adminPassword').value;
+
+  if (email === 'admin@admin.com' && password === 'admin') {
+    localStorage.setItem('adminEmail', email);
+    window.location.href = 'admin.html';
+  } else {
+    showMessage('adminMessage', '✗ Invalid credentials', 'error');
+  }
+}
+
+function showMessage(elementId, message, type) {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.className = type;
+}
+
+// Load pending students on page load
+loadPendingStudents();
 </script>
 
 </body>

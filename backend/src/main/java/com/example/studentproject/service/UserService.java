@@ -4,88 +4,66 @@ import com.example.studentproject.entity.Student;
 import com.example.studentproject.entity.User;
 import com.example.studentproject.repository.StudentRepository;
 import com.example.studentproject.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class UserService {
 
-    private final UserRepository userRepo;
-    private final StudentRepository studentRepo;
+    @Autowired
+    private UserRepository userRepo;
 
-    public UserService(UserRepository userRepo, StudentRepository studentRepo) {
-        this.userRepo = userRepo;
-        this.studentRepo = studentRepo;
-    }
+    @Autowired
+    private StudentRepository studentRepo;
 
     public User register(User user) {
 
-        if (userRepo.findByEmail(user.getEmail()) != null)
-            throw new RuntimeException("Email already exists");
+        User saved = userRepo.save(user);
 
-        user.setRole("USER");
+        if(user.getRole().equals("STUDENT")) {
 
-        User savedUser = userRepo.save(user);
+            Student s = new Student();
 
-        // 🔥 Create/Update student record with name, age, department
-        if ("USER".equals(user.getRole())) {
-            Student existing = studentRepo.findFirstByEmail(user.getEmail());
-            if (existing != null) {
-                existing.setName(user.getName());
-                existing.setAge(user.getAge());
-                existing.setDepartment(user.getDepartment());
-                studentRepo.save(existing);
-            } else {
-                Student s = new Student();
-                s.setName(user.getName());
-                s.setEmail(user.getEmail());
-                s.setAge(user.getAge());
-                s.setDepartment(user.getDepartment() != null ? user.getDepartment() : "Not Set");
-                studentRepo.save(s);
-            }
+            s.setName(user.getName());
+            s.setEmail(user.getEmail());
+            
+            // হার্ডকোডেড ভ্যালু বাদ দিয়ে ফ্রন্টএন্ড থেকে আসা ডাইনামিক ডেটা সেট করা হলো
+            s.setDepartment(user.getDepartment());
+            s.setSemester(user.getSemester());
+            s.setGender(user.getGender());
+            s.setAge(user.getAge());
+            
+            s.setStatus("PENDING");
+
+            long count = studentRepo.count() + 1;
+
+            s.setStudentId("STU-2026-" + String.format("%04d", count));
+
+            studentRepo.save(s);
         }
 
-        return savedUser;
+        return saved;
     }
 
-    public User loginByEmail(String email, String password) {
+    public User login(User user) {
 
-        System.out.println("EMAIL FROM FRONTEND: " + email); // 🔥 debug
+        User dbUser = userRepo
+                .findByEmail(user.getEmail())
+                .orElseThrow(() ->
+                        new RuntimeException("User Not Found"));
 
-        if (email == null || email.isEmpty()) {
-            throw new RuntimeException("Email is null");
+        if(!dbUser.getPassword()
+                .equals(user.getPassword())) {
+
+            throw new RuntimeException("Wrong Password");
         }
 
-        User user = userRepo.findByEmail(email); // ❗ MUST be userRepo
-
-        if (user == null) {
-            throw new RuntimeException("User not found in DB");
-        }
-
-        if (!user.getPassword().equals(password)) {
-            throw new RuntimeException("Wrong password");
-        }
-
-        if ("USER".equals(user.getRole())) {
-            Student existing = studentRepo.findFirstByEmail(user.getEmail());
-            if (existing == null) {
-                Student s = new Student();
-                s.setName(user.getUsername());
-                s.setEmail(user.getEmail());
-                s.setDepartment("Not Set");
-                studentRepo.save(s);
-            }
-        }
-
-        return user;
+        return dbUser;
     }
 
-    public List<String> getAllUserEmails() {
-        return userRepo.findAllByRole("USER")
-                .stream()
-                .map(User::getEmail)
-                .collect(Collectors.toList());
+    public List<User> allUsers() {
+        return userRepo.findAll();
     }
 }

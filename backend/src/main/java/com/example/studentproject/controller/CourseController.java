@@ -2,45 +2,59 @@ package com.example.studentproject.controller;
 
 import com.example.studentproject.entity.Course;
 import com.example.studentproject.service.CourseService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/courses")
-@CrossOrigin("*")
 public class CourseController {
 
-    private final CourseService service;
+    @Autowired
+    private CourseService courseService;
 
-    public CourseController(CourseService service) {
-        this.service = service;
-    }
-
-    @PostMapping
-    public Course create(@RequestBody Course c) {
-        return service.create(c);
+    @PostMapping("/{teacherId}")
+    public Course addCourse(
+            @RequestBody Course course,
+            @PathVariable Long teacherId
+    ) {
+        return courseService.addCourse(
+                course,
+                teacherId
+        );
     }
 
     @GetMapping
-    public List<Course> getAll() {
-        return service.getAll();
+    public List<Course> allCourses() {
+        return courseService.allCourses();
+    }
+
+    @PutMapping("/{id}")
+    public Course updateCourse(
+            @PathVariable Long id,
+            @RequestBody Course course
+    ) {
+        return courseService.updateCourse(id, course);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void deleteCourse(
+            @PathVariable Long id
+    ) {
+        courseService.deleteCourse(id);
     }
 
-    // 🔥 NEW: Course Statistics Endpoints
-    @GetMapping("/stats/popular")
-    public List<Map<String, Object>> getPopularCourses() {
-        return service.getPopularCourses();
+    @GetMapping("/department/{dept}")
+    public List<Course> departmentCourses(
+            @PathVariable String dept
+    ) {
+        return courseService.departmentCourses(dept);
     }
 
-    @GetMapping("/stats/department")
-    public List<Map<String, Object>> getDepartmentWiseStats() {
-        return service.getDepartmentWiseStats();
+    @GetMapping("/{id}")
+    public Course getCourseById(@PathVariable Long id) {
+        return courseService.getCourseById(id);
     }
 }

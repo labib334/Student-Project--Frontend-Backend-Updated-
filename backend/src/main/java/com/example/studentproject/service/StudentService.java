@@ -4,9 +4,8 @@ import com.example.studentproject.entity.Course;
 import com.example.studentproject.entity.Student;
 import com.example.studentproject.repository.CourseRepository;
 import com.example.studentproject.repository.StudentRepository;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashSet;
 import java.util.List;
@@ -14,75 +13,88 @@ import java.util.List;
 @Service
 public class StudentService {
 
-    private final StudentRepository studentRepo;
-    private final CourseRepository courseRepo;
+    @Autowired
+    private StudentRepository studentRepo;
 
-    public StudentService(StudentRepository studentRepo, CourseRepository courseRepo) {
-        this.studentRepo = studentRepo;
-        this.courseRepo = courseRepo;
-    }
+    @Autowired
+    private CourseRepository courseRepo;
 
-    public List<Student> getAll() {
+    public List<Student> getAllStudents() {
         return studentRepo.findAll();
     }
 
-    public Student create(Student s) {
-        if (s.getEmail() != null) {
-            Student existing = studentRepo.findFirstByEmail(s.getEmail());
-            if (existing != null) {
-                existing.setName(s.getName());
-                existing.setAge(s.getAge());
-                existing.setDepartment(s.getDepartment());
-                return studentRepo.save(existing);
-            }
+    public Student createStudent(Student student) {
+        if (student.getStatus() == null) {
+            student.setStatus("PENDING");
         }
+        return studentRepo.save(student);
+    }
+
+    public Student updateStudent(Long id, Student updated) {
+
+        Student s = studentRepo.findById(id)
+                .orElseThrow();
+
+        s.setName(updated.getName());
+        s.setEmail(updated.getEmail());
+        s.setDepartment(updated.getDepartment());
+        s.setSemester(updated.getSemester());
+        s.setGender(updated.getGender());
+        s.setAge(updated.getAge());
+        s.setCgpa(updated.getCgpa());
+        s.setCredits(updated.getCredits());
+        if (updated.getStatus() != null) {
+            s.setStatus(updated.getStatus());
+        }
+
         return studentRepo.save(s);
     }
 
-    public Student getByEmail(String email) {
-        return studentRepo.findFirstByEmail(email);
+    public void deleteStudent(Long id) {
+        studentRepo.deleteById(id);
     }
 
-    public Student getById(Long id) {
-        return studentRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
+    public Student approveStudent(Long id) {
+
+        Student s = studentRepo.findById(id)
+                .orElseThrow();
+
+        s.setStatus("ACTIVE");
+
+        return studentRepo.save(s);
     }
 
-    public Student assign(Long sid, Long cid) {
+    public List<Student> departmentStudents(String dept) {
+        return studentRepo.findByDepartment(dept);
+    }
 
-        Student student = studentRepo.findById(sid).orElseThrow();
-        Course course = courseRepo.findById(cid).orElseThrow();
+    public List<Student> getPendingStudents() {
+        return studentRepo.findByStatus("PENDING");
+    }
 
-        if (student.getCourses() == null) {
+    public Student getStudentByEmail(String email) {
+        return studentRepo.findByEmail(email).orElse(null);
+    }
+
+    public Student getStudentById(Long id) {
+        return studentRepo.findById(id).orElse(null);
+    }
+
+    public Student assignCourse(Long studentId,
+                                Long courseId) {
+
+        Student student = studentRepo.findById(studentId)
+                .orElseThrow();
+
+        Course course = courseRepo.findById(courseId)
+                .orElseThrow();
+
+        if(student.getCourses() == null) {
             student.setCourses(new HashSet<>());
-        }
-
-        boolean alreadyAssigned = student.getCourses().stream()
-                .anyMatch(c -> c.getId() != null && c.getId().equals(course.getId()));
-        if (alreadyAssigned) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Student is already assigned to this course");
         }
 
         student.getCourses().add(course);
 
-        // 🔥 BOTH SIDE UPDATE (VERY IMPORTANT)
-        if (course.getStudents() == null) {
-            course.setStudents(new HashSet<>());
-        }
-
-        course.getStudents().add(student);
-
-        courseRepo.save(course);      // 🔥 MUST
         return studentRepo.save(student);
-    }
-
-    public void delete(Long id) {
-        Student student = studentRepo.findById(id).orElseThrow();
-
-        if (student.getCourses() != null) {
-            student.getCourses().clear();
-        }
-
-        studentRepo.delete(student);
     }
 }
